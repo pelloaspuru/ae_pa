@@ -147,31 +147,64 @@
 
 %\section{IVs}
 
-\begin{frame}[fragile]{Motivation}
+\section{Motivation}
 
+\begin{frame}[fragile]{Motivation}
+\vspace{-0.3cm}
 \begin{center}
     Does having children \alert{cause} a decrease in working hours?
 \end{center}
-\pause
+\vspace{0.2cm}
+\begin{columns}[c]
+\begin{column}{0.65\textwidth}
 Single Linear Regression Statistical model for the population:
+\vspace{-0.3cm}
 \[
 Y_{i} = \beta_0 + \alert{\beta_1} X_{1i} + u_i \quad i=1,...,N
 \]
+\vspace{0.3cm}
+Using OLS on the sample yields the estimate $\hat{\beta}_1^{OLS}$:
 \begin{lstlisting}[language=R]
     library(wooldridge)
     data("labsup")
     mlr_labsup <- lm(hours ~ kids, data = labsup)
 \end{lstlisting}
-\pause
+\[
+    \hat{\beta}_1^{OLS} = \textcolor{green!50!black}{ATE} = \beta_1 + \textcolor{red!70!black}{\underbrace{\frac{\operatorname{Cov}(X_{1i},u_i\mid\boldsymbol{X}_i)}{\operatorname{Var}(X_{1i}\mid\boldsymbol{X}_i)}}_{\text{selection bias}}}
+\]
+\end{column}
+\begin{column}{0.3\textwidth}
+    \begin{center}
+\begin{tikzpicture}
+    % x node set with absolute coordinates
+    \node[state] (x) at (0,0) {$X_i$};
 
-\begin{itemize}
-    \item Exogeneity $E[u_i | X_{1i}] = 0$ \pause $\rightarrow$ \alert{$\hat{\beta}_1^{OLS}$} is consistent \& unbiased.
-    \item Endogeneity $E[u_i | X_{1i}] \neq 0$ \pause $\rightarrow$ \alert{$\hat{\beta}_1^{OLS}$} is inconsistent \& biased.
-\end{itemize}
+    % y node set relative to x.
+    % Locations can be:
+    % right,left,above,below,
+    % above left,below right, etc
+    \node[state] (y) [right =of x] {$Y_i$};
+    \node[state] (u) [above right =of x] {$u_i$};
+
+    % Directed edge
+    \path (x) edge (y);
+    \path (u) edge (y);
+
+    % Bidirected edge
+   % \path[bidirected] (x) edge[bend left=60] (y);
+    \end{tikzpicture}
+    \end{center}
+\end{column}
+\end{columns}
+\vspace{0.2cm}
 \pause
-Instrumental Variable (IV) estimation is an approach to get a consistent \& unbiased estimator \alert{$\hat{\beta}_1$} even if $X_{1i}$ is exogenous \pause $\rightarrow$ causal inference.
+\begin{center}
+    Is $ \; \textcolor{red!70!black}{\operatorname{Cov}(X_{1i},u_i\mid\boldsymbol{X}_i)} \; = \; 0 \;$ a \textbf{reasonable} assumption?
+\end{center}
 \end{frame}
 
+
+\section{IV \& 2SLS}
 
 \begin{frame}{Illustration: Instrumental Variables (IV) approach}
 
@@ -425,6 +458,8 @@ The 2SLS estimator yields \textcolor{teal}{consistent and asymptotically normal}
 \end{center}
 \end{frame}
 
+\section{Identification \& Inference}
+
 \begin{frame}[fragile]{IV Identification and Estimation - Derivation}
 The effect of the instrument $Z_i$ on outcome $Y_i$ is only through regressor $X_i$:
 \begin{align*}
@@ -624,7 +659,7 @@ educ & 0.039 & 0.039 & 0.982 & 0.327 & -0.039 & 0.116 & 426 \\
 
 \end{comment}
 
-\section{General Case: Multiple regression model with one or more endogenous regressors}
+\section{General Case}
 
 \begin{frame}{General Case}
 \linespread{1.3}\selectfont % dense slide: tighter line spacing so it fits

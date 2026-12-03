@@ -2,5 +2,5 @@
 \beamer@sectionintoc {1}{MLR}{3}{0}{1}
 \beamer@sectionintoc {2}{Causality}{6}{0}{2}
 \beamer@sectionintoc {3}{The OLS Estimator}{20}{0}{3}
-\beamer@sectionintoc {4}{Inference}{36}{0}{4}
-\beamer@sectionintoc {5}{Conclusion}{45}{0}{5}
+\beamer@sectionintoc {4}{Inference}{37}{0}{4}
+\beamer@sectionintoc {5}{Conclusion}{46}{0}{5}

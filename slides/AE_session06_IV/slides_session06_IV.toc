@@ -1,2 +1,5 @@
 \babel@toc {english}{}\relax 
-\beamer@sectionintoc {1}{General Case: Multiple regression model with one or more endogenous regressors}{36}{0}{1}
+\beamer@sectionintoc {1}{Motivation}{2}{0}{1}
+\beamer@sectionintoc {2}{IV \& 2SLS}{4}{0}{2}
+\beamer@sectionintoc {3}{Identification \& Inference}{20}{0}{3}
+\beamer@sectionintoc {4}{General Case}{31}{0}{4}

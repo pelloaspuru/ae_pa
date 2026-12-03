@@ -127,14 +127,16 @@
 \end{frame}
 
 \begin{frame}{Motivation}
-Endogeneity due to OVB is a pervasive issue.
 
-One approach to address it: instrumental variable regressions
-\pause
-Finding suitable instruments is very hard.
+\begin{center}
+    Main goal: Eliminate Treatment Selection Bias in observational data settings.
+\end{center}
 
-Today we consider an alternative approach to address certain forms of omitted variables: 
-\textbf{panel data} allows to control for all \textit{time-invariant} unobservables.
+\begin{itemize}
+    \item Previous session: instrumental variable regressions.
+    \item Finding suitable instruments is very hard.
+    \item Today: Panel data methods allow to control for all \textit{time-invariant} unobservables.
+\end{itemize}
 
 \end{frame}
 
@@ -237,98 +239,102 @@ Standard Assumptions:
 \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Detour: \texttt{dplyr} Package for Data Manipulation}
-\linespread{1.3}\selectfont % dense slide: tighter line spacing so it fits
 
-\textbf{The Pipe Operator \texttt{\%>\%}} Reads as “\textit{and then}”
-\vspace{-0.15cm}
-\begin{itemize}
-    \item Passes the left-hand side as the first argument to the function on the right.
-\end{itemize}
-\pause
-\textbf{Core \texttt{dplyr} Verbs:}
-\vspace{-0.15cm}
-\begin{itemize}
-    \item \texttt{arrange()} – sort rows
-    \item \texttt{group\_by()} – apply operations within groups
-    \item \texttt{summarise()} – compute summary statistics
-    \item \texttt{mutate()} – create or transform variables
-    \item Many other: \texttt{filter()}, \texttt{select()}, ...
-\end{itemize}
-\pause
-Example: find average seatbelt use per state, save as \texttt{df\_average}:
-\begin{lstlisting}[language=R]
-    df_average <- df %>% group_by(state) 
-                     %>% summarise(avg_usage = mean(seatbelt_usage))
-\end{lstlisting}
-\pause
-\vspace{-0.2cm}
-\begin{center}
-    How many rows and columns will \texttt{df\_average} have? 
-\end{center}
-\end{frame}
+\begin{comment}
+    \begin{frame}[fragile]{Detour: \texttt{dplyr} Package for Data Manipulation}
+    \linespread{1.3}\selectfont % dense slide: tighter line spacing so it fits
+    
+    \textbf{The Pipe Operator \texttt{\%>\%}} Reads as “\textit{and then}”
+    \vspace{-0.15cm}
+    \begin{itemize}
+        \item Passes the left-hand side as the first argument to the function on the right.
+    \end{itemize}
+    \pause
+    \textbf{Core \texttt{dplyr} Verbs:}
+    \vspace{-0.15cm}
+    \begin{itemize}
+        \item \texttt{arrange()} – sort rows
+        \item \texttt{group\_by()} – apply operations within groups
+        \item \texttt{summarise()} – compute summary statistics
+        \item \texttt{mutate()} – create or transform variables
+        \item Many other: \texttt{filter()}, \texttt{select()}, ...
+    \end{itemize}
+    \pause
+    Example: find average seatbelt use per state, save as \texttt{df\_average}:
+    \begin{lstlisting}[language=R]
+        df_average <- df %>% group_by(state) 
+                         %>% summarise(avg_usage = mean(seatbelt_usage))
+    \end{lstlisting}
+    \pause
+    \vspace{-0.2cm}
+    \begin{center}
+        How many rows and columns will \texttt{df\_average} have? 
+    \end{center}
+    \end{frame}
+    
+\end{comment}
 
 \section{Within and Between Variation}
 
+\begin{frame}[fragile]{Single Linear Regression Pooled OLS - First Look at Data}
+\begin{columns}[c]
+\begin{column}{0.57\textwidth}
+    Plot correlation between treatment and outcome variables.
+    \begin{lstlisting}[language=R,basicstyle=\ttfamily\scriptsize,escapeinside={(*@}{@*)}]
+scatter_1 <-
+  ggplot(df, aes(x = seatbelt_usage, y = fatality_rate,
+                 color = state)) +
+  geom_point(size = 3) +
+  (*@{\setlength{\fboxsep}{1pt}\colorbox{yellow!60}{geom\_smooth(method = "lm", se = FALSE, color = "blue")}}@*) +
+  labs(x = "Seatbelt Usage", y = "Fatality Rate") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+    \end{lstlisting}
+    \pause
+    Save plot:
+    \begin{lstlisting}[language=R,basicstyle=\ttfamily\scriptsize]
+ggsave("./AE_week9_panel/scatterplot_1.pdf",
+       plot = scatter_1, width = 7, height = 5)
+    \end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+    \centering
+    \only<1>{\includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{scatterplot_0.pdf}}%
+    \only<2>{\includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{scatterplot_1.pdf}}
+\end{column}
+\end{columns}
+\end{frame}
 
 \begin{frame}[fragile]{Single Linear Regression - Pooled OLS}
 Start from a single linear regression model of fatality rates $Y_{it}$ and seatbelt use $X_{1,it}$
+\vspace{-0.1cm}
 \begin{align*}
    Y_{it} = \beta_0 + \beta_1 X_{1,it} + u_{it} , \quad \quad i = 1, ... , n; \quad \quad t = 1, ... , T. 
 \end{align*}
-Seatbelt use $X_{it}$ varies \alert{between} states and \alert{within} states.
 \pause
-
-\color{teal}\textbf{Pooled OLS} \color{black}
-Estimate the parameters of the model by OLS
+\textbf{Pooled OLS} \color{black}
+Estimate $\beta_1$ using \alert{between} and \alert{within} state seatbelt use variation.
 \begin{lstlisting}[language=R]
     pooled_slr <- lm(fatality_rate ~ seatbelt_usage, data = df) 
     coeftest(pooled_slr, vcov. = vcovHC(pooled_slr, "HC0"))
 \end{lstlisting}
+\vspace{0.1cm}
+\[
+    \hat{\beta}_1^{OLS} = \textcolor{green!50!black}{ATE} = \beta_1 + \textcolor{red!70!black}{\underbrace{\frac{\operatorname{Cov}(X_{1,it},u_{it}\mid\boldsymbol{X}_{it})}{\operatorname{Var}(X_{1,it}\mid\boldsymbol{X}_{it})}}_{\text{selection bias}}}
+\]
 \pause
 \begin{itemize}
-\item Advantage: Slope parameter $\beta_1$ is estimated using \alert{between} and \alert{within} variation.
-\item Disadvantage: Endogeneity is very likely $E[u_{it} X_{it}] \neq 0$
+\item $\hat{\beta}_1^{OLS}$ is estimated using \alert{between} and \alert{within} variation.
+\item Is $\textcolor{red!70!black}{\operatorname{Cov}(X_{1,it},u_{it}\mid\boldsymbol{X}_{it})} = 0$ a reasonable assumption?
 \end{itemize} 
-
 \end{frame}
 
-\begin{frame}[fragile]{Single Linear Regression Pooled OLS - First Look at Data}
-    Plot the correlation between the main regressor and the outcome variable
-    \begin{lstlisting}[language=R]
-        scatter_1 <-
-            ggplot(df, aes(x = seatbelt_usage, y = fatality_rate, 
-                           color = state)) +
-            geom_point(size = 3) + 
-            geom_smooth(method = "lm", se = FALSE, color = "blue") + 
-            labs(x = "Seatbelt Usage", y = "Fatality Rate") +
-            theme_minimal() +
-            theme(legend.position = "bottom")
-    \end{lstlisting}
-    \pause
-    Save plot:
-    \begin{lstlisting}[language=R]
-        ggsave("./AE_week9_panel/scatterplot_1.pdf", 
-                plot = scatter_1, width = 7, height = 5)
-    \end{lstlisting}
-\end{frame}
-
-\begin{frame}[fragile]{Pooled OLS - First Look at Data}
-    \only<1>{
-    \begin{center}
-        \includegraphics[height=0.8\textheight,keepaspectratio]{scatterplot_0.pdf} 
-    \end{center}}
-    \only<2>{
-    \begin{center}
-        \includegraphics[height=0.8\textheight,keepaspectratio]{scatterplot_1.pdf} 
-    \end{center}}
-\end{frame}
 
 %\section{Within- vs. between-variation}
 
 \begin{frame}[fragile]{Endogeneity}
 \linespread{1.3}\selectfont % dense slide: tighter line spacing so it fits
-    We can tame endogeneity with a pooled multiple linear regression that controls for mean state income $X_{2,it}$ and mean age $X_{3,it}$:
+    Tame endogeneity with mean state income $X_{2,it}$, and mean age $X_{3,it}$ controls:
     \begin{align*}
     Y_{it} = \beta_0 + \beta_1 X_{1,it} + \beta_2 X_{2,it} + \beta_3 X_{3,it} + v_{it} , \quad \quad i = 1, ... , n; \quad \quad t = 1, ... , T. 
     \end{align*}
@@ -340,14 +346,13 @@ Estimate the parameters of the model by OLS
     \pause
     \begin{itemize}
         \item Advantage: Slope parameters $\beta$ are estimated using \alert{between} and within variation.
-        \item Disadvantage: \alert{Endogeneity} is very likely $E[v_{it} X_{it}] \neq 0$
+        \item Is $\textcolor{red!70!black}{\operatorname{Cov}(X_{1,it},v_{it}\mid\boldsymbol{X}_{it})} = 0$ a reasonable assumption?
         \item[$\rightarrow$] Previous advantages and disadvantages remain. 
     \end{itemize}
     \pause
-    \begin{center}
-        Panel Data Method intuition: \\
-        sacrifice the \alert{between} variation in exchange of less \alert{endogeneity}.
-    \end{center}
+    \begin{block}{Panel Data Method intuition}
+        Sacrifice the \alert{between} variation in exchange of less \textbf{endogeneity}.
+    \end{block}
 \end{frame}
 
 \begin{frame}{Within- vs. between-variation}
