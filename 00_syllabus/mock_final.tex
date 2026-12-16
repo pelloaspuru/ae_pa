@@ -1,0 +1,655 @@
+\documentclass{article}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{comment}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[skip=6pt]{parskip} % for distance between paragraphs.
+
+\lstset{
+  language=R,
+  backgroundcolor=\color{gray!5},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{black},
+  commentstyle=\color{black},
+  stringstyle=\color{black},
+  showstringspaces=false,
+  frame=single
+}
+
+% ---------- HEADER INFO ----------
+\newcommand{\examtitle}{Final Exam}
+\newcommand{\coursename}{040178-1 \& 040178-2: Applied Economics}
+\newcommand{\semester}{Fall 2025-2026}
+\newcommand{\examdate}{Thursday, January 29th, 2026}
+\newcommand{\duration}{75 minutes}
+
+\begin{document}
+
+
+\begin{center}
+    {\Large \textbf{\examtitle}} \\[6pt]
+    \coursename \\[4pt]
+    \semester \\[4pt]
+    \textbf{Date:} \examdate \quad | \quad \textbf{Duration:} \duration
+\end{center}
+
+\vspace{1em}
+\noindent
+
+\begin{tabular}{@{}ll}
+\textbf{Name and Surname:} & \makebox[3in]{\hrulefill} \\[6pt]
+%\textbf{Surname:} & \makebox[3in]{\hrulefill} \\[6pt]
+\textbf{Student ID:} & \makebox[3in]{\hrulefill} \\
+\end{tabular}
+\vspace{1em}
+\vspace{1cm}
+\\
+\textbf{General Instructions:}
+\begin{itemize}
+    \item The exam features two documents: (1) The questions sheet (this document) (2) The answers form.
+    \begin{itemize}
+      \item You are allowed to sketch notes in the \textit{questions sheet}.
+      \item Read the marking instructions of the \textit{answers form} carefully. You should indicate your \textbf{definitive} answers in the \textit{answers form}.
+    \end{itemize}
+    \item If you have a question, raise your hand and wait until the supervisor allows you to ask it out loud.
+    \item The use of any external materials, including electronic devices, is scrictly prohibited.
+    \item At the end of the exam, you should hand in (1) this questions sheet (2) the ``Answers Form'' completed with your student ID number and your selected answers.
+\end{itemize}
+\vspace{1cm}
+\textbf{Exam Format:}
+\begin{itemize}
+    \item This final exam is comprised of 25 multiple-choice questions.
+    \item Each question features four possible answers. \textbf{Only one} answer is correct.
+    \item Each question refers to the ``code chunk'' printed immediately above it, unless otherwise stated.
+    \item When answering a question, assume you observe all previous ``code chunks'', unless otherwise stated.
+    \item Assume that the code chunks are sequentially run, unless otherwise stated.
+\end{itemize}
+\vspace{1cm}
+\textbf{Grading Policy:}
+\begin{itemize}
+    \item The final exam represents 40\% of your final grade.
+    \item Correct answers add +1 point.
+    \item Incorrect answers subtract 0.25 points.
+    \item Blank answers neither add nor subtract points.
+    %\item The minimum grade is 0 points. If your final score is negative, it will be recorded as 0 points.
+    \item Maximum grade is 25 points. Minimum grade is 0 points. Grades will be re-scaled to a 0-40 scale to match the weight of the exam in the final grade.
+    \item Grading only depends on the \textit{answers form}. The sketch notes in this \textit{questions sheet} will not be taken into account for the final grade.
+\end{itemize}
+\vspace{0.5cm}
+\begin{center}
+  \textbf{Good Luck!}
+\end{center}
+\newpage
+
+% SECTION 1: Data Construction
+\section{Introduction}
+
+The U.S. congress passed the Universal Health Care Act in 2010. This piece of legislation aimed to provide universal healthcare to all U.S. residents. Still, the supreme court determined that, for a U.S. state to adopt universal healthcare, the state's citizens had to approve it in a referendum. As a result, some states ended up adopting universal healthcare, while others did not. 
+
+You are an applied economist interested in estimating the causal effect of universal healthcare adoption on life expectancy. You have been given access to two datasets: \texttt{df\_2012} and \texttt{df}. The \textbf{observed} variables in these datasets are the following:
+\begin{itemize}
+    \item \texttt{state} The name of the U.S. state e.g., ``California".
+    \item \texttt{year} The observation's recording year e.g., ``2008".
+    \item \texttt{life\_expectancy} Average life expectancy at birth in years.
+    \item \texttt{vote\_share\_univ\_hc} Share of votes in favor of universal healthcare adoption in the 2010 referendum, possible values range between 0 and 1.
+    \item \texttt{is\_univ\_hc\_adopted} Indicator variable that takes value 1 if the state adopted universal healthcare in 2010, and 0 otherwise.
+    \item \texttt{median\_income} variable represents the state's median household income, in thousands of U.S. dollars
+\end{itemize}
+Section \ref{sec:dgp} details the data-generating process, this is, how the observed and unobserved variables may be related to each other. When answering exam questions, you should \textbf{assume that you observe the underlying data-generating process} described in Section \ref{sec:dgp}, unless otherwise stated.
+
+\newpage
+\section{Data-Generating Process} \label{sec:dgp}
+
+The following R code chunks describe the data generating process behind \texttt{df\_2012} and \texttt{df}.
+
+\begin{lstlisting}
+      library(dplyr)
+      rm(list = ls())
+\end{lstlisting}
+
+The data-generating process starts by uploading a ``baseline'' dataset \texttt{df}:
+\begin{lstlisting}
+      df <- read.csv("C:/Users/Your Name/Desktop/exam_data.csv")
+      head(df)
+\end{lstlisting}
+
+Dataset \texttt{df} is originally comprised of \textbf{two} observations per U.S. state, for some U.S. states. One observation corresponds to year 2008, before the  Universal Health Care Act. The other observation corresponds to 2012, after all the state-level referendums were held. 
+
+The previous code line prints the following outcome:
+\begin{lstlisting}
+          state     year
+      1 Alabama     2008
+      2 Alabama     2012
+      3  Alaska     2008
+      4  Alaska     2012
+      5 Arizona     2008
+      6 Arizona     2012
+\end{lstlisting}
+
+\begin{enumerate}[start=1]
+  \item How many observations are there in \texttt{df}?
+  \begin{enumerate}[label=\Alph*)]
+    \item 6.
+    \item 2.
+    \item 50.
+    \item I do not have enough information to answer the question.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\begin{lstlisting}
+      df$median_income <- round(rnorm(nrow(df), mean = 65, sd = 9), 2)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item What does function \texttt{round()} do, in this context ?
+  \begin{enumerate}[label=\Alph*)]
+    \item Takes a vector of numbers, finds the number of elements in the vector.
+    \item Takes a vector of numbers, selects the first two elements.
+    \item Takes a vector of numbers, rounds them to the second decimal.
+    \item None of the above.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\begin{lstlisting}
+      df$vote_share <- 0
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Which of the following statements is \textbf{true} ?
+  \begin{enumerate}[label=\Alph*)]
+    \item Variable \texttt{vote\_share} takes value \texttt{NA} for the observations in year 2008, before the referendums.
+    \item Variable \texttt{vote\_share} takes value zero for the observations in year 2008, before the referendums.
+    \item Variable \texttt{vote\_share} takes value \texttt{NA} for all observations.
+    \item Variable \texttt{vote\_share} takes value zero for all observations.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\newpage
+
+\begin{lstlisting}
+      df$vote_share[df$year==2012] <- 0.007 * df$median_income[df$year==2012] + 
+                                      rnorm(nrow(df[df$year==2012,]), 0, 0.1)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Which of the following statements about the \texttt{vote\_share} variable is \textbf{true} ?
+  \begin{enumerate}[label=\Alph*)]
+    \item Each state's \texttt{vote\_share} depends on the state's 2012 median household income.
+    \item Each state's \texttt{vote\_share} depends on the state's 2012 and 2008 median household incomes.
+    \item Each state's \texttt{vote\_share} depends on the state's 2012 and 2008 median household incomes, and other unobservables such as ``ideology'', ``median age of the population'', etc.
+    \item None of the above is true.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\begin{lstlisting}
+      df$is_univ_hc_adopted <- 1*(df$vote_share>0.5)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item According to the previous code chunk
+  \begin{enumerate}[label=\Alph*)]
+    \item When \texttt{vote\_share} is exactly 0,5, variable \texttt{is\_univ\_hc\_adopted} is assigned 1 value.
+    \item When \texttt{vote\_share} is exactly 0,5, variable \texttt{is\_univ\_hc\_adopted} is assigned 0 value.
+    \item When \texttt{vote\_share} is exactly 0,5, variable \texttt{is\_univ\_hc\_adopted} is assigned \texttt{NA} value.
+    \item When \texttt{vote\_share} is exactly 0,5, variable \texttt{is\_univ\_hc\_adopted} is assigned 0.5 value.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\begin{lstlisting}
+      dim(df)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Knowing that \texttt{df} has 100 observations, what will \texttt{dim(df)} print in the ``Console'' window?
+  \begin{enumerate}[label=\Alph*)]
+    \item Nothing, as outcome is printed in the ``Environment'' window.
+    \item \texttt{[1] 100   6}
+    \item \texttt{[1] 6   100}
+    \item \texttt{[1] 100   5}
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\begin{lstlisting}
+      df <- df %>% mutate(life_expectancy = 70 + 
+                           0.08 * median_income +
+                           1.2 * is_univ_hc_adopted + 
+                           rnorm(nrow(df), 
+                           mean = 0, sd = 0.8))
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item What is the expected life expectancy of a state with \texttt{median\_income}=100 without universal healthcare?
+  \begin{enumerate}[label=\Alph*)]
+    \item The noise introduced by the \texttt{rnorm()} function prevents from finding the expected life expectancy.
+    \item 80 years.
+    \item Between 77,2 and 78,8 years.
+    \item 78 years.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\newpage
+\begin{lstlisting}
+      df_2012 <- df[df$year==2012,]
+\end{lstlisting}
+\begin{enumerate}[resume]
+  \item Dataframe \texttt{df\_2012} will have...
+  \begin{enumerate}[label=\Alph*)]
+    \item Half as many variables, same observations as \texttt{df}.
+    \item Half as many observations, same variables as \texttt{df}.
+    \item Half as many variables, half as many observations as \texttt{df}.
+    \item I do not have enough information to answer the question.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\section{First Look at the Data}
+
+\begin{lstlisting}
+      head(df_2012)
+\end{lstlisting}
+
+
+The previous code line prints the following outcome in the console:
+\begin{lstlisting}
+        state year median_income vote_share is_univ_hc_adopted life_expectancy
+2     Alabama 2012         62.93  0.3694693                  0        75.64963
+4      Alaska 2012         65.63  0.4850984                  0        74.44370
+6     Arizona 2012         80.44  0.5384108                  1        77.41088
+8    Arkansas 2012         53.61  0.3405157                  0        73.99085
+10 California 2012         60.99  0.3317681                  0        74.57954
+12   Colorado 2012         68.24  0.4731772                  0        74.61986
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Which two quasi-experimental methods are \textbf{incompatible} with \texttt{df\_2012}?
+  \begin{enumerate}[label=\Alph*)]
+    \item Regression discontinuity and panel data.
+    \item Panel data and difference in differences.
+    \item Differences in differences and instrumental variables.
+    \item Instrumental variables and regression discontinuity.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\newpage
+\section{Causality and Correlation}
+
+Assume, for now, that you only have access to dataset \texttt{df\_2012}. 
+
+Let us start with a single linear regression model \texttt{slr}:
+\begin{lstlisting}
+        slr <- lm(life_expectancy ~ is_univ_hc_adopted, data = df_2012)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item What are the variables affecting the error term in the \texttt{slr} model?
+  \begin{enumerate}[label=\Alph*)]
+    \item \texttt{median\_income} only.
+    \item \texttt{median\_income} and \texttt{vote\_share} only.
+    \item \texttt{median\_income}, and other unobserved variables such as ``pollution'', ``minimum smoking age'' etc.
+    \item \texttt{median\_income}, \texttt{vote\_share}, and other unobserved variables such as ``pollution'', ``minimum smoking age'' etc.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+You next visualize the parameter estimates of \texttt{slr}:
+\begin{lstlisting}
+        summary(slr)
+\end{lstlisting}
+The resulting outcome is:
+\begin{lstlisting}
+        Coefficients:      Estimate   Std. Error  t value   Pr(>|t|)    
+        (Intercept)         75.1488       0.1573  477.750    < 2e-16 ***
+        is_univ_hc_adopted   1.4137       0.3211    4.403   5.95e-05 ***
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Will \texttt{is\_univ\_hc\_adopted} parameter estimate in \texttt{slr} be...
+  \begin{enumerate}[label=\Alph*)]
+    \item Unbiased.
+    \item Upward biased.
+    \item Downward biased.
+    \item Biased, but we cannot determine the direction of the bias.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+Next, you test the correlation between \texttt{is\_univ\_hc\_adopted} and \texttt{median\_income}:
+\begin{lstlisting}
+        corr <- lm(is_univ_hc_adopted ~ median_income, data = df_2012)
+        summary(corr)
+\end{lstlisting}
+The resulting outcome is:
+\begin{lstlisting}
+        Coefficients:  Estimate Std. Error t value Pr(>|t|)  
+        (Intercept)   -0.717507   0.432244  -1.660    0.103  
+        median_income  0.014589   0.006525   2.236    0.030 *
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item With this new information, will \texttt{is\_univ\_hc\_adopted} parameter estimate in \texttt{slr} be...
+  \begin{enumerate}[label=\Alph*)]
+    \item Unbiased.
+    \item Upward biased.
+    \item Downward biased.
+    \item Biased, but we cannot determine the direction of the bias.
+  \end{enumerate}
+\end{enumerate}
+
+\newpage 
+Let us now run a multiple linear regression model \texttt{mlr} that adds \texttt{median\_income} as a control variable:
+\begin{lstlisting}
+  mlr <- lm(life_expectancy ~ is_univ_hc_adopted + median_income, data = df_2012)
+  summary(mlr)
+\end{lstlisting}
+The resulting outcome is:
+\begin{lstlisting}
+        Coefficients:       Estimate  Std. Error  t value  Pr(>|t|)    
+        (Intercept)        71.13018      0.86646   82.093  < 2e-16 ***
+        is_univ_hc_adopted  1.00825      0.28137    3.583 0.000803 ***
+        median_income       0.06271      0.01337    4.692 2.36e-05 ***
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item With this new information, will \texttt{is\_univ\_hc\_adopted} parameter estimate in \texttt{slr} be...
+  \begin{enumerate}[label=\Alph*)]
+    \item Unbiased
+    \item Upward biased
+    \item Downward biased
+    \item Biased, but we cannot determine the direction of the bias
+  \end{enumerate}
+\end{enumerate}
+
+\newpage
+\section{Instrumental Variables}
+
+To address endogeneity in the \texttt{slr} and \texttt{mrl} regressions, you decide to introduce an instrumental variables (IV) model. 
+
+The model's first-stage is:
+\begin{lstlisting}
+      iv1_1st_stage <- lm(is_univ_hc_adopted ~ vote_share, data = df_2012)
+\end{lstlisting}
+
+\begin{comment}
+    \begin{enumerate}[resume]
+  \item Which of the following statements is true?
+  \begin{enumerate}[label=\Alph*)]
+    \item \texttt{is\_univ\_hc\_adopted} is an instrument for \texttt{vote\_share}.
+    \item \texttt{vote\_share} is an instrument for \texttt{is\_univ\_hc\_adopted}.
+    \item \texttt{is\_univ\_hc\_adopted} is an instrument for \texttt{life\_expectancy}.
+    \item \texttt{life\_expectancy} is an instrument for \texttt{is\_univ\_hc\_adopted}.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+\end{comment}
+
+You visualize the \texttt{iv1\_1st\_stage} parameter estimates by running:
+\begin{lstlisting}
+    summary(iv1_1st_stage)
+\end{lstlisting}
+
+Resulting in the following outcome:
+\begin{lstlisting}
+    Coefficients:          Estimate     Std. Error     t value     Pr(>|t|)    
+    (Intercept)             -1.0341         0.1667      -6.202     1.23e-07 ***
+    vote_share               2.9354         0.3725       7.881     3.34e-10 ***
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item The \texttt{iv1\_1st\_stage} parameter estimates serve as a test to the instrument's...
+  \begin{enumerate}[label=\Alph*)]
+    \item Exogeneity.
+    \item Relevance.
+    \item Exogeneity and relevance.
+    \item None of the above, as nor exogeneity neither relevance can be tested.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+Additionally, \texttt{summary(iv1\_1st\_stage)} also reports the following information:
+\begin{lstlisting}
+      Residual standard error: 0.2878 on 48 degrees of freedom
+      Multiple R-squared:  0.564,	Adjusted R-squared:  0.555 
+      F-statistic:  62.1 on 1 and 48 DF,  p-value: 3.339e-10
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Which of the following statements is more accurate?
+  \begin{enumerate}[label=\Alph*)]
+    \item The instrument is strong, as its F-statistic is above 10. 
+    \item The instrument is strong, as its F-statistic is above 25. 
+    \item The instrument is strong, as its F-statistic is above 5. 
+    \item The instrument is weak, as its F-statistic is below 65.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+Next, you will find the first stage's fitted values:
+\begin{lstlisting}
+      df_2012$fitted_is_univ_hc_adopted <- iv1_1st_stage$fitted.values
+\end{lstlisting}
+\begin{enumerate}[resume]
+  \item New variable \texttt{fitted\_is\_univ\_hc\_adopted}...
+  \begin{enumerate}[label=\Alph*)]
+    \item Can only take two values: 0 or 1.
+    \item Can only take two values: -1,0341 or 1.9013.
+    \item Can take a range of values, between 0 and 1.
+    \item Can take a range of values, between -1,0341 or 1.9013.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\newpage
+
+The second stage of the instrumental variables model will follow as:
+\begin{lstlisting}
+  iv1_2nd_stage <- lm(life_expectancy ~ fitted_is_univ_hc_adopted, data = df_2012)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item The proposed instrument \texttt{vote\_share} is...
+  \begin{enumerate}[label=\Alph*)]
+    \item Exogenous, despite it correlates with \texttt{median\_income}, which also correlates with \texttt{life\_expectancy}.
+    \item Exogenous, because it correlates with \texttt{median\_income}, which also correlates with \texttt{life\_expectancy}.
+    \item Endogenous, despite it correlates with \texttt{median\_income}, which also correlates with \texttt{life\_expectancy}.
+    \item Endogenous, because it correlates with \texttt{median\_income}, which also correlates with \texttt{life\_expectancy}.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+You visualize the \texttt{iv1\_2nd\_stage} parameter estimates by running:
+\begin{lstlisting}
+      summary(iv1_2nd_stage)
+\end{lstlisting}
+
+Resulting in the following outcome:
+\begin{lstlisting}
+      Coefficients:             Estimate Std. Error t value Pr(>|t|)    
+      (Intercept)                74.9939     0.1643 456.401  < 2e-16 ***
+      fitted_is_univ_hc_adopted   2.0594     0.4102   5.021 7.51e-06 ***
+\end{lstlisting}
+
+
+\begin{enumerate}[resume]
+  \item You are asked about the \textbf{causal} effect of universal health care adoption on life expectancy. Which coefficient would you be more comfortable reporting to your audience?
+  \begin{enumerate}[label=\Alph*)]
+    \item 1,4137 from the \texttt{slr} model.
+    \item 1,00825 from the \texttt{mlr} model.
+    \item 2,9354 from the \texttt{iv1\_1st\_stage} model.
+    \item 2,0594 from the \texttt{iv1\_2nd\_stage} model.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+
+\newpage
+\section{Regression Discontinuity Design}
+
+To make the most out of your \texttt{df\_2012} dataset, you decide to run the following regression discontinuity design (RDD). 
+
+\begin{lstlisting}
+    rdd_1 <- lm(life_expectancy ~ vote_share + is_univ_hc_adopted, data = df_2012)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item The \texttt{rdd\_1} model features...
+  \begin{enumerate}[label=\Alph*)]
+    \item No slope parameter of the running covariate \texttt{is\_univ\_hc\_adopted}.
+    \item One slope parameter of the running covariate \texttt{is\_univ\_hc\_adopted}.
+    \item Two slope parameters of the running covariate \texttt{is\_univ\_hc\_adopted}, one for observations below the threshold and another one for observations above.
+    \item None of the previous statements is true.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+To reinforce the credibility of your \texttt{rdd\_1} model, you perform the following placebo test using \texttt{df\_2012} additional covariate \texttt{median\_income}:
+\begin{lstlisting}
+placebo_test <- lm(median_income ~ vote_share + is_univ_hc_adopted, data = df_2012)
+summary(placebo_test)
+\end{lstlisting}
+
+The \texttt{placebo\_test} parameter estimates are:
+\begin{lstlisting}
+Coefficients:      Estimate Std. Error t value Pr(>|t|)    
+(Intercept)          47.384      6.394   7.411 1.95e-09 ***
+vote_share           43.042     16.119   2.670   0.0104 *  
+is_univ_hc_adopted   -1.805      4.124  -0.438   0.6636    
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item The results of the \texttt{placebo\_test} are...
+  \begin{enumerate}[label=\Alph*)]
+    \item discouraging, as there is a positive correlation between \texttt{vote\_share} and \texttt{median\_income}.
+    \item discouraging, as there is a significant correlation between \texttt{vote\_share} and \texttt{median\_income}.
+    \item encouraging, as there is a positive jump of \texttt{median\_income} around the cutoff.
+    \item encouraging, as there is no significant jump of \texttt{median\_income} around the cutoff.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+You complement the previous regression with a new regression discontinuity specification:
+\begin{lstlisting}
+rdd_2 <- lm(life_expectancy ~ vote_share*is_univ_hc_adopted, data = df_2012)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Which of the regression discontinuity design specifications will feature a weakly larger R2?
+  \begin{enumerate}[label=\Alph*)]
+    \item \texttt{rdd\_1}.
+    \item \texttt{rdd\_2}.
+    \item Both will have the same R2.
+    \item It is impossible to know, without observing the complete output of \texttt{summary(rdd\_1)} and \texttt{summary(rdd\_2)}.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\newpage
+\section{Additional Data}
+
+After some data gathering effort, you found information about U.S. states' life expectancy for year 2008, before the universal healthcare referendums were held. You append the new dataset to the existing one, finally getting access to dataset \texttt{df}:
+
+\begin{lstlisting}
+      head(df)
+\end{lstlisting}
+
+The previous code line prints the following outcome:
+\begin{lstlisting}
+    state year median_income vote_share is_univ_hc_adopted life_expectancy
+1 Alabama 2008         59.96  0.0000000                  0        75.42699
+2 Alabama 2012         62.93  0.3694693                  0        75.64963
+3  Alaska 2008         79.03  0.0000000                  0        76.58816
+4  Alaska 2012         65.63  0.4850984                  0        74.44370
+5 Arizona 2008         66.16  0.0000000                  0        75.19724
+6 Arizona 2012         80.44  0.5384108                  1        77.41088
+\end{lstlisting}
+
+You plan to use this new dataset to perform a differences-in-differences design. You start by finding the names of all the states that adopted universal healthcare, and saving them into a vector \texttt{treated\_states}:
+\begin{lstlisting}
+    treated_states <-unique(df$state[df$is_univ_hc_adopted == 1])
+\end{lstlisting}
+
+Next, you generate two new variables: \texttt{is\_treated} and \texttt{post}:
+\begin{lstlisting}
+    df$is_treated <- 1*(df$state %in% treated_states)
+    df$post <- 1*(df$year == 2012)
+\end{lstlisting}
+
+...and use these new variables in your first diff-in-diff \texttt{dd}:
+\begin{lstlisting}
+    dd <- lm(life_expectancy ~ is_treated*post, df)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Which of \texttt{dd}'s parameter estimates represents the treatment effect?
+  \begin{enumerate}[label=\Alph*)]
+    %\item \texttt{(Intercept)}
+    \item \texttt{is\_treated}
+    \item \texttt{post}
+    \item The sum of \texttt{is\_treated} and \texttt{post}
+    \item Interaction parameter \texttt{is\_treated:post}
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+\begin{enumerate}[resume]
+  \item Which of \texttt{dd}'s parameter estimates represents the control group's time trend?
+  \begin{enumerate}[label=\Alph*)]
+    \item None
+    \item \texttt{is\_treated}
+    \item \texttt{post}
+    \item Interaction parameter \texttt{is\_treated:post}
+  \end{enumerate}
+\end{enumerate}
+
+\begin{enumerate}[resume]
+  \item Which of \texttt{dd}'s parameter estimates represents the treatment group's time trend, when not treated?
+  \begin{enumerate}[label=\Alph*)]
+    \item None
+    \item \texttt{is\_treated}
+    \item The sum of \texttt{is\_treated} and \texttt{post}
+    \item Interaction parameter \texttt{is\_treated:post}
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+
+\vspace{0.5cm}
+\newpage
+You next want to take a closer look to those states where the referendum vote share \texttt{vote\_share} was close. For that purpose, you find the names of those states, and store them as \texttt{close\_states}:
+\begin{lstlisting}
+    close_states <- unique(df$state[(df$vote_share>0.45)&(df$vote_share<0.55)])
+\end{lstlisting}
+
+Next, you generate a new data frame \texttt{df\_close\_states} only focusing on those ``close'' states:
+\begin{lstlisting}
+    df_close_states <- df[(df$state %in% close_states), ]
+\end{lstlisting}
+
+Youow want to use this dataset \texttt{df\_close\_states} to test the ``parallel trends'' assumption. With that purpose, you run the following complementary specifications:
+\begin{lstlisting}
+    pt_1 <- lm(life_expectancy ~ is_treated*post, df_close_states)
+    pt_2 <- lm(life_expectancy ~ is_treated*post + median_income, df_close_states)
+    pt_3 <- lm(life_expectancy ~ is_treated*post + factor(state), df_close_states)
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Which of the specifications tests the ``parallel trends'' assumption?
+  \begin{enumerate}[label=\Alph*)]
+    \item \texttt{pt\_1}.
+    \item \texttt{pt\_2}.
+    \item \texttt{pt\_3}.
+    \item None.
+  \end{enumerate}
+\end{enumerate}
+\vspace{0.5cm}
+
+
+\end{document}
