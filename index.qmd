@@ -14,15 +14,8 @@ In this course, students reinforce the tools learned in Introductory Econometric
 | Midterm exam         | November 25th/26th 2026             | 25%          |
 | Project presentation I | December 16th/17th 2026           | 10%          |
 | Project presentation II | January 20th/21st 2027           | 15%          |
-| Final exam           | Wednesday, January 27th 2027        | 40%          |
+| Final exam           | Wednesday, January 27th/28th 2027        | 40%          |
 | **Total**            |                                     | **100%**     |
-
-# Key Dates
-
-- **Midterm exam:** Nov 25th / 26th
-- **Project presentation I:** Dec 16th / 17th
-- **Project presentation II:** Jan 20th / 21st
-- **Final exam:** Jan 27th
 
 # Software
 
@@ -37,3 +30,4 @@ By appointment, at <pello.aspuru@univie.ac.at>
 
 - [Course project instructions (PDF)](00_syllabus/project_instructions.pdf)
 - [Midterm exam example (PDF)](00_syllabus/mock_exam.pdf)
+- [Final exam example (PDF)](00_syllabus/mock_final.pdf)

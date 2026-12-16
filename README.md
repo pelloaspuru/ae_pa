@@ -10,6 +10,15 @@ Source of the course website, built as a [Quarto](https://quarto.org/) book and 
 - `slides/`, `code/`, `data/`: files the pages link to
 - `docs/`: the rendered site (generated, do not edit by hand)
 
+### `slides/` vs `docs/slides/`
+
+There are two slides folders. Only edit the top-level `slides/` folder:
+
+- `slides/` holds the originals: the LaTeX `.tex` sources, the compiled PDFs and LaTeX's auxiliary files, plus the older `AE_weekXX_*` decks.
+- `docs/slides/` is a copy that `quarto render` makes. It holds only the session PDFs the website links to, and is overwritten on every render.
+
+After you recompile a deck in `slides/`, the website keeps showing the old PDF until you render again and push `docs/`.
+
 ## Update the site
 
 1. Edit the `.qmd` files in `chapters/`, or add files to `slides/`, `code/` or `data/`.
