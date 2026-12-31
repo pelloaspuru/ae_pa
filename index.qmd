@@ -14,7 +14,7 @@ In this course, students reinforce the tools learned in Introductory Econometric
 | Midterm exam         | November 25th/26th 2026             | 25%          |
 | Project presentation I | December 16th/17th 2026           | 10%          |
 | Project presentation II | January 20th/21st 2027           | 15%          |
-| Final exam           | Wednesday, January 27th/28th 2027        | 40%          |
+| Final exam           | January 27th/28th 2027        | 40%          |
 | **Total**            |                                     | **100%**     |
 
 # Software
