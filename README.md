@@ -1,3 +1,5 @@
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+
 # Applied Economics: course website
 
 Source of the course website, built as a [Quarto](https://quarto.org/) book and served by GitHub Pages from the `docs/` folder.
